@@ -1,0 +1,93 @@
+[
+    {
+        "timestamp": "2026-07-20T11:55:06.749364",
+        "card_id": 3,
+        "user_id": 1,
+        "action": "MOVER",
+        "details": "{'list_id': 12}"
+    },
+    {
+        "timestamp": "2026-07-20T12:08:54.357104",
+        "card_id": 3,
+        "user_id": 1,
+        "action": "MOVER",
+        "details": "{'list_id': 11}"
+    },
+    {
+        "timestamp": "2026-07-20T12:09:04.716855",
+        "card_id": 3,
+        "user_id": 1,
+        "action": "EDITAR",
+        "details": "{'title': 'Llamar a Manuel Garcia', 'description': 'Hay que llamar\\n', 'due_date': datetime.datetime(2026, 7, 30, 0, 0, tzinfo=TzInfo(0)), 'priority': 'Alta', 'tags': 'Receta'}"
+    },
+    {
+        "timestamp": "2026-07-20T12:11:37.162555",
+        "card_id": 3,
+        "user_id": 1,
+        "action": "MOVER",
+        "details": "{'list_id': 12}"
+    },
+    {
+        "timestamp": "2026-07-20T12:11:38.443816",
+        "card_id": 3,
+        "user_id": 1,
+        "action": "MOVER",
+        "details": "{'list_id': 11}"
+    },
+    {
+        "timestamp": "2026-07-20T12:40:14.485210",
+        "card_id": 3,
+        "user_id": 1,
+        "action": "MOVER",
+        "details": "{'list_id': 12}"
+    },
+    {
+        "timestamp": "2026-07-20T13:59:23.826492",
+        "card_id": 3,
+        "user_id": 1,
+        "action": "MOVER",
+        "details": "{'list_id': 13}"
+    },
+    {
+        "timestamp": "2026-07-20T13:59:24.431817",
+        "card_id": 3,
+        "user_id": 1,
+        "action": "MOVER",
+        "details": "{'list_id': 12}"
+    },
+    {
+        "timestamp": "2026-07-20T14:35:00.596118",
+        "card_id": 3,
+        "user_id": 2,
+        "action": "MOVER",
+        "details": "{'list_id': 13}"
+    },
+    {
+        "timestamp": "2026-07-20T14:35:01.272543",
+        "card_id": 3,
+        "user_id": 2,
+        "action": "MOVER",
+        "details": "{'list_id': 12}"
+    },
+    {
+        "timestamp": "2026-07-21T11:18:34.884631",
+        "card_id": 3,
+        "user_id": 3,
+        "action": "MOVER",
+        "details": "{'list_id': 13}"
+    },
+    {
+        "timestamp": "2026-07-21T11:18:37.785411",
+        "card_id": 3,
+        "user_id": 3,
+        "action": "MOVER",
+        "details": "{'list_id': 11}"
+    },
+    {
+        "timestamp": "2026-07-21T11:26:54.271006",
+        "card_id": 5,
+        "user_id": 3,
+        "action": "EDITAR",
+        "details": "{'title': 'Operación Raul Sanchez en quirofano 3', 'description': 'Operación cardio Vascular con el Doctor Navarro.', 'due_date': datetime.datetime(2026, 7, 30, 0, 0, tzinfo=TzInfo(0)), 'priority': 'Alta', 'tags': 'Intervención'}"
+    }
+]
