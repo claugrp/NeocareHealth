@@ -18,7 +18,7 @@ export default function Login() {
       params.append("username", email);
       params.append("password", password);
 
-      const response = await axios.post("http://localhost:8000/login", params);
+      const response = await axios.post("https://neocarehealth.onrender.com/login", params);
 
       // Guardamos el token y el rol
       localStorage.setItem("token", response.data.access_token);
@@ -35,7 +35,7 @@ export default function Login() {
   const handleGoogleSuccess = async (credentialResponse) => {
     try {
       // 1. Enviamos el token de Google a nuestro backend
-      const response = await axios.post("http://localhost:8000/google", {
+      const response = await axios.post("https://neocarehealth.onrender.com/google", {
         token: credentialResponse.credential
       });
 

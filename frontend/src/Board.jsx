@@ -12,7 +12,7 @@ function Dashboard() {
     const fetchData = async () => {
       const token = localStorage.getItem("token");
       try {
-        const res = await axios.get("http://localhost:8000/cards/analytics/hours-summary", {
+        const res = await axios.get("https://neocarehealth.onrender.com/cards/analytics/hours-summary", {
           headers: { Authorization: `Bearer ${token}` }
         });
         setData(res.data);
@@ -54,7 +54,7 @@ function AuditLogWidget({ refreshTrigger }) {
       const token = localStorage.getItem("token");
       if (!token) return;
       try {
-        const res = await axios.get("http://localhost:8000/cards/analytics/audit-logs", {
+        const res = await axios.get("https://neocarehealth.onrender.com/cards/analytics/audit-logs", {
           headers: { Authorization: `Bearer ${token}` }
         });
         setLogs(res.data);
@@ -159,8 +159,8 @@ function BoardContent() {
       try {
         const config = { headers: { Authorization: `Bearer ${token}` } };
         const [listsResponse, cardsResponse] = await Promise.all([
-          axios.get("http://localhost:8000/lists/", config),
-          axios.get("http://localhost:8000/cards/", config).catch(() => ({ data: [] })) 
+          axios.get("https://neocarehealth.onrender.com/lists/", config),
+          axios.get("https://neocarehealth.onrender.com/cards/", config).catch(() => ({ data: [] })) 
         ]);
         setLists(listsResponse.data);
         setCards(cardsResponse.data);
@@ -183,7 +183,7 @@ function BoardContent() {
   useEffect(() => {
     if (editingCard) {
       const token = localStorage.getItem("token");
-      axios.get(`http://localhost:8000/cards/${editingCard.id}/time`, { 
+      axios.get(`https://neocarehealth.onrender.com/cards/${editingCard.id}/time`, { 
         headers: { Authorization: `Bearer ${token}` } 
       })
       .then(res => setTimeLogs(res.data))
@@ -233,7 +233,7 @@ function BoardContent() {
     
     try {
       const token = localStorage.getItem("token");
-      await axios.put(`http://localhost:8000/cards/${cardId}`, 
+      await axios.put(`https://neocarehealth.onrender.com/cards/${cardId}`, 
         { list_id: targetListId }, 
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -250,7 +250,7 @@ function BoardContent() {
     e.preventDefault();
     if (!newListName.trim()) return;
     
-    const createPromise = axios.post("http://localhost:8000/lists/", 
+    const createPromise = axios.post("https://neocarehealth.onrender.com/lists/", 
       { title: newListName, position: lists.length }, 
       { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
     );
@@ -271,7 +271,7 @@ function BoardContent() {
     if (!window.confirm("¿Seguro que quieres borrar esta lista? Se borrarán sus tarjetas.")) return;
     try {
       const token = localStorage.getItem("token");
-      await axios.delete(`http://localhost:8000/lists/${listId}`, { 
+      await axios.delete(`https://neocarehealth.onrender.com/lists/${listId}`, { 
         headers: { Authorization: `Bearer ${token}` } 
       });
       setLists(lists.filter(l => l.id !== listId));
@@ -290,7 +290,7 @@ function BoardContent() {
     
     try {
       const token = localStorage.getItem("token");
-      const res = await axios.post("http://localhost:8000/cards/", 
+      const res = await axios.post("https://neocarehealth.onrender.com/cards/", 
         { 
           title: text, list_id: listId, position: cards.filter(c => c.list_id === listId).length, 
           description: "", due_date: null, priority: "Normal", tags: "", is_archived: false 
@@ -312,7 +312,7 @@ function BoardContent() {
     if (!window.confirm("¿Seguro que quieres borrar esta tarjeta?")) return;
     try {
       const token = localStorage.getItem("token");
-      await axios.delete(`http://localhost:8000/cards/${cardId}`, { 
+      await axios.delete(`https://neocarehealth.onrender.com/cards/${cardId}`, { 
         headers: { Authorization: `Bearer ${token}` } 
       });
       setCards(cards.filter(c => c.id !== cardId));
@@ -326,7 +326,7 @@ function BoardContent() {
   };
 
   const handleSaveCardDetails = async () => {
-    const savePromise = axios.put(`http://localhost:8000/cards/${editingCard.id}`, 
+    const savePromise = axios.put(`https://neocarehealth.onrender.com/cards/${editingCard.id}`, 
       { 
         title: editingCard.title, description: editingCard.description, 
         due_date: editingCard.due_date ? new Date(editingCard.due_date).toISOString() : null, 
@@ -354,7 +354,7 @@ function BoardContent() {
     }
     try {
       const token = localStorage.getItem("token");
-      const res = await axios.post(`http://localhost:8000/cards/${editingCard.id}/time`, 
+      const res = await axios.post(`https://neocarehealth.onrender.com/cards/${editingCard.id}/time`, 
         { card_id: editingCard.id, hours: parseFloat(newLogHours), log_date: new Date().toISOString().split("T")[0], description: newLogDesc }, 
         { headers: { Authorization: `Bearer ${token}` } }
       );
