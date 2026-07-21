@@ -1,11 +1,12 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.orm import sessionmaker
+import os
 
 # Defino la URL de conexión a la base de datos PostgreSQL.
 # Por ahora uso una cadena de conexión directa, más adelante la moveré a un archivo ".env" por seguridad.
 # El formato es: "postgresql://usuario:contraseña@servidor/nombre_base_datos"
-SQLALCHEMY_DATABASE_URL = "postgresql://postgres:A32638273a@localhost/nexeus"
+SQLALCHEMY_DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:A32638273a@localhost/nexeus")
 
 # Creo el motor de la base de datos, que es el punto de entrada para SQLAlchemy.
 engine = create_engine(SQLALCHEMY_DATABASE_URL)
