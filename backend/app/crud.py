@@ -32,7 +32,7 @@ def create_card(db: Session, card: CardCreate, creator_id: int):
     return db_card
 
 def get_cards(db: Session, skip: int = 0, limit: int = 100):
-    return db.query(Card).offset(skip).limit(limit).all()
+    return db.query(Card).order_by(Card.position.asc()).offset(skip).limit(limit).all()
 
 def update_card(db: Session, card_id: int, card_data: CardUpdate):
     db_card = db.query(Card).filter(Card.id == card_id).first()
