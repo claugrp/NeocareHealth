@@ -71,9 +71,9 @@ Mejoras de Productividad Implementadas
 
 Despliegue de Producción (URLs Públicas)
 
-    Frontend Aplicación (Vercel): [AÑADE TU URL DE VERCEL AQUÍ]
+    Frontend Aplicación (Vercel): [https://neocare-health.vercel.app/login]
 
-    Backend API (Render): [AÑADE TU URL DE RENDER AQUÍ]
+    Backend API (Render): [https://neocarehealth.onrender.com]
 
 Pruebas y Control de Calidad (QA)
 
