@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, MemoryRouter, useInRouterContext } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import axios from "axios";
-import { Toaster, toast } from "react-hot-toast"; // <-- NUEVA LIBRERÍA DE NOTIFICACIONES
+import { Toaster, toast } from "react-hot-toast";
 
 // 1. Componente Dashboard
 function Dashboard() {
@@ -31,7 +31,7 @@ function Dashboard() {
           <BarChart data={data}>
             <XAxis dataKey="name" />
             <YAxis />
-            <Tooltip cursor={{ fill: 'rgba(59, 130, 246, 0.1)' }} />
+            <Tooltip cursor={{ fill: "rgba(59, 130, 246, 0.1)" }} />
             <Bar dataKey="hours" fill="#3b82f6" radius={[4, 4, 0, 0]}>
               {data.map((entry, index) => (
                 <Cell key={`cell-${index}`} fill={entry.hours > 5 ? "#ef4444" : "#3b82f6"} />
@@ -77,7 +77,7 @@ function AuditLogWidget({ refreshTrigger }) {
     if (isNaN(d.getTime())) return "Fecha inválida";
     
     return timeOnly 
-      ? d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+      ? d.toLocaleTimeString([], {hour: "2-digit", minute:"2-digit"})
       : d.toLocaleString();
   };
 
@@ -201,7 +201,6 @@ function BoardContent() {
   const handleDragStart = (e, cardId, sourceListId) => {
     e.dataTransfer.setData("cardId", cardId);
     e.dataTransfer.setData("sourceListId", sourceListId);
-    // Efecto visual al arrastrar
     setTimeout(() => { e.target.style.opacity = "0.5"; }, 0);
   };
 
@@ -219,6 +218,7 @@ function BoardContent() {
     setDragOverListId(null);
   };
 
+  // NUEVA LÓGICA DE SOLTADO (DRAG & DROP) PARA CALCULAR LA POSICIÓN EXACTA
   const handleDrop = async (e, targetListId) => {
     e.preventDefault();
     setDragOverListId(null);
@@ -226,19 +226,60 @@ function BoardContent() {
     const cardId = parseInt(e.dataTransfer.getData("cardId"), 10);
     const sourceListId = parseInt(e.dataTransfer.getData("sourceListId"), 10);
     
-    if (sourceListId === targetListId) return;
+    // Obtenemos todas las tarjetas de la lista de destino excluyendo la que estamos moviendo
+    const targetCards = cards
+      .filter(c => c.list_id === targetListId && c.id !== cardId)
+      .sort((a, b) => (a.position || 0) - (b.position || 0));
+
+    // Capturamos todos los divs de las tarjetas en la columna de destino
+    const cardElements = Array.from(e.currentTarget.querySelectorAll(".card-element"));
     
+    // Por defecto, asumimos que va al final
+    let dropIndex = targetCards.length;
+
+    // Detectamos la posición del ratón para saber delante de qué tarjeta se ha soltado
+    for (let i = 0; i < cardElements.length; i++) {
+      const rect = cardElements[i].getBoundingClientRect();
+      if (e.clientY < rect.top + rect.height / 2) {
+        const hoveredCardId = parseInt(cardElements[i].getAttribute("data-card-id"), 10);
+        if (hoveredCardId !== cardId) {
+           const foundIndex = targetCards.findIndex(c => c.id === hoveredCardId);
+           if(foundIndex !== -1) {
+               dropIndex = foundIndex;
+               break;
+           }
+        }
+      }
+    }
+
+    // Cálculo matemático del número decimal (posición)
+    let newPos;
+    if (targetCards.length === 0) {
+      newPos = 1.0;
+    } else if (dropIndex === 0) {
+      newPos = (targetCards[0].position || 0) - 1.0;
+    } else if (dropIndex >= targetCards.length) {
+      newPos = (targetCards[targetCards.length - 1].position || 0) + 1.0;
+    } else {
+      const prevCard = targetCards[dropIndex - 1];
+      const nextCard = targetCards[dropIndex];
+      newPos = ((prevCard.position || 0) + (nextCard.position || 0)) / 2.0;
+    }
+    
+    // Actualizamos la interfaz instantáneamente (Optimistic UI)
     const originalCards = [...cards];
-    setCards(cards.map(c => c.id === cardId ? { ...c, list_id: targetListId } : c));
+    setCards(cards.map(c => c.id === cardId ? { ...c, list_id: targetListId, position: newPos } : c));
     
+    // Guardamos el cambio en la base de datos de Render/Neon
     try {
       const token = localStorage.getItem("token");
       await axios.put(`https://neocarehealth.onrender.com/cards/${cardId}`, 
-        { list_id: targetListId }, 
+        { list_id: targetListId, position: newPos }, 
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      toast.success("Tarjeta movida correctamente");
-      setRefreshTrigger(prev => prev + 1);
+      if(sourceListId !== targetListId) {
+        toast.success("Tarjeta movida correctamente");
+      }
     } catch (err) { 
       console.error("Error al mover", err);
       setCards(originalCards); 
@@ -256,14 +297,14 @@ function BoardContent() {
     );
 
     toast.promise(createPromise, {
-      loading: 'Creando lista...',
+      loading: "Creando lista...",
       success: (res) => {
         setLists([...lists, res.data]);
         setNewListName("");
         setRefreshTrigger(prev => prev + 1);
-        return 'Lista creada';
+        return "Lista creada";
       },
-      error: 'Error al crear la lista',
+      error: "Error al crear la lista",
     });
   };
 
@@ -288,12 +329,22 @@ function BoardContent() {
     const text = newCardTexts[listId];
     if (!text || !text.trim()) return;
     
+    const maxPositionInList = cards
+      .filter(c => c.list_id === listId)
+      .reduce((max, c) => (c.position > max ? c.position : max), 0);
+
     try {
       const token = localStorage.getItem("token");
       const res = await axios.post("https://neocarehealth.onrender.com/cards/", 
         { 
-          title: text, list_id: listId, position: cards.filter(c => c.list_id === listId).length, 
-          description: "", due_date: null, priority: "Normal", tags: "", is_archived: false 
+          title: text, 
+          list_id: listId, 
+          position: maxPositionInList + 1.0, 
+          description: "", 
+          due_date: null, 
+          priority: "Normal", 
+          tags: "", 
+          is_archived: false 
         }, 
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -336,14 +387,14 @@ function BoardContent() {
     );
 
     toast.promise(savePromise, {
-      loading: 'Guardando...',
+      loading: "Guardando...",
       success: (res) => {
         setCards(cards.map(c => c.id === editingCard.id ? res.data : c));
         setEditingCard(null);
         setRefreshTrigger(prev => prev + 1);
-        return 'Cambios guardados';
+        return "Cambios guardados";
       },
-      error: 'Error al guardar la tarjeta',
+      error: "Error al guardar la tarjeta",
     });
   };
 
@@ -394,14 +445,13 @@ function BoardContent() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-600 to-blue-800 flex flex-col font-sans">
-      {/* Contenedor de Notificaciones Toast */}
-      <Toaster position="bottom-right" toastOptions={{ duration: 3000, style: { background: '#334155', color: '#fff' } }} />
+      <Toaster position="bottom-right" toastOptions={{ duration: 3000, style: { background: "#334155", color: "#fff" } }} />
 
       <header className="bg-white/10 backdrop-blur-md text-white p-4 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4 z-10 border-b border-white/20">
         <h1 className="text-2xl font-extrabold tracking-tight">NeoCare Health</h1>
         <div className="flex items-center gap-4">
-          <span className={`text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider shadow-sm ${userRole === 'admin' ? 'bg-red-500/90 text-white' : 'bg-green-500/90 text-white'}`}>
-            {userRole === 'admin' ? 'Administrador' : 'Médico'}
+          <span className={`text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider shadow-sm ${userRole === "admin" ? "bg-red-500/90 text-white" : "bg-green-500/90 text-white"}`}>
+            {userRole === "admin" ? "Administrador" : "Médico"}
           </span>
           <button onClick={() => { localStorage.removeItem("token"); localStorage.removeItem("role"); navigate("/login"); }} className="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg font-semibold transition-all shadow-sm backdrop-blur-sm text-sm">
             Cerrar Sesión
@@ -425,31 +475,36 @@ function BoardContent() {
           {lists.map(list => (
             <div 
               key={list.id} 
-              className={`rounded-xl shadow-md w-72 sm:w-80 flex-shrink-0 p-3 flex flex-col max-h-[80vh] transition-colors duration-300 ${dragOverListId === list.id ? 'bg-blue-100 ring-2 ring-blue-400' : 'bg-slate-100'}`}
+              className={`rounded-xl shadow-md w-72 sm:w-80 flex-shrink-0 p-3 flex flex-col max-h-[80vh] transition-colors duration-300 ${dragOverListId === list.id ? "bg-blue-100 ring-2 ring-blue-400" : "bg-slate-100"}`}
               onDragOver={(e) => handleDragOver(e, list.id)} 
               onDragLeave={handleDragLeave}
               onDrop={(e) => handleDrop(e, list.id)}
             >
               <div className="flex justify-between items-center px-2 pb-2 mb-2 border-b border-slate-300">
                 <h2 className="font-bold text-slate-700">{list.title}</h2>
-                {userRole === 'admin' && (
+                {userRole === "admin" && (
                   <button onClick={() => handleDeleteList(list.id)} className="text-slate-400 hover:text-red-500 hover:bg-red-50 w-6 h-6 rounded flex items-center justify-center font-bold transition-colors">✕</button>
                 )}
               </div>
               
               <div className="flex-1 overflow-y-auto space-y-3 p-1 custom-scrollbar min-h-[50px]">
-                {filteredCards.filter(c => c.list_id === list.id).map(card => (
+                {/* AQUÍ ESTÁ EL ORDENAMIENTO POR POSICIÓN Y LA CLASE CARD-ELEMENT */}
+                {filteredCards
+                  .filter(c => c.list_id === list.id)
+                  .sort((a, b) => (a.position || 0) - (b.position || 0))
+                  .map(card => (
                   <div 
                     key={card.id} 
+                    data-card-id={card.id}
                     draggable 
                     onDragStart={(e) => handleDragStart(e, card.id, list.id)} 
                     onDragEnd={handleDragEnd}
                     onClick={() => setEditingCard(card)} 
-                    className={`bg-white p-3.5 rounded-lg shadow-sm cursor-grab active:cursor-grabbing hover:shadow-md transition-all transform hover:-translate-y-1 ${getPriorityColor(card.priority)} border border-slate-200`}
+                    className={`card-element bg-white p-3.5 rounded-lg shadow-sm cursor-grab active:cursor-grabbing hover:shadow-md transition-all transform hover:-translate-y-1 ${getPriorityColor(card.priority)} border border-slate-200`}
                   >
                     <div className="flex justify-between items-start mb-2">
                       <p className="text-sm font-semibold text-slate-800 break-words leading-tight">{card.title}</p>
-                      {userRole === 'admin' && (
+                      {userRole === "admin" && (
                         <button onClick={(e) => handleDeleteCard(e, card.id)} className="text-slate-300 hover:text-red-500 ml-2 transition-colors">✕</button>
                       )}
                     </div>
@@ -471,7 +526,7 @@ function BoardContent() {
             </div>
           ))}
           
-          {userRole === 'admin' && (
+          {userRole === "admin" && (
             <form onSubmit={handleCreateList} className="bg-black/20 hover:bg-black/30 transition-colors backdrop-blur-sm rounded-xl w-72 sm:w-80 p-3 flex-shrink-0">
               <input type="text" placeholder="+ Añadir nueva lista" value={newListName} onChange={(e) => setNewListName(e.target.value)} className="w-full bg-transparent text-white placeholder-white/80 outline-none px-2 py-1.5 font-medium"/>
             </form>
