@@ -25,60 +25,94 @@ El proyecto separa el servidor (backend) de la interfaz (frontend) para facilita
 
 ```text
 NeocareHealth/
-├── app/
-│   ├── api/            # rutas y controladores de la API
-│   ├── core/           # configuración de seguridad y encriptación
-│   ├── crud/           # consultas y persistencia en la base de datos
-│   ├── db/             # conexión a la base de datos de Neon
-│   ├── models/         # tablas y modelos de SQLAlchemy
-│   └── schemas/        # validaciones con Pydantic
+├── backend/
+│   ├── app/
+│   │   ├── api/            # rutas y controladores de la API
+│   │   ├── core/           # configuración de seguridad y encriptación
+│   │   ├── crud/           # consultas y persistencia en la base de datos
+│   │   ├── db/             # conexión a la base de datos de Neon
+│   │   ├── historical_logs/ # archivos JSON con el historial de auditoría
+│   │   ├── models/         # tablas y modelos de SQLAlchemy
+│   │   ├── schemas/        # validaciones con Pydantic
+│   │   └── main.py         # punto de entrada de la API
+│   ├── Dockerfile
+│   ├── render.yaml
+│   └── requirements.txt
 ├── frontend/
 │   └── src/
-│       ├── components/ # componentes del tablero, auditoría y gráficos
+│       ├── components/     # componentes del tablero, auditoría y gráficos
 │       └── App.jsx
-├── historical_logs/    # archivos JSON con el historial de auditoría
-├── requirements.txt
-└── vercel.json
+├── docker-compose.yml
+└── README.md
 ```
 
 ## Instalación y ejecución local
 
 1. Clonar el repositorio:
 
-   ```bash
-   git clone https://github.com/claugrp/NeocareHealth.git
-   cd NeocareHealth
-   ```
+```bash
+git clone https://github.com/claugrp/NeocareHealth.git
+cd NeocareHealth
+```
 
 2. Preparar el entorno del backend:
 
-   ```bash
-   python -m venv venv
-   .\venv\Scripts\activate
-   pip install -r requirements.txt
-   ```
+```bash
+cd backend
+python -m venv venv
+```
 
-3. Iniciar el servidor local:
+Activar el entorno virtual:
 
-   ```bash
-   uvicorn app.main:app --reload
-   ```
+- En Windows: `venv\Scripts\activate`
+- En macOS/Linux: `source venv/bin/activate`
 
-4. Preparar y arrancar el frontend:
+Instalar las dependencias:
 
-   ```bash
-   cd frontend
-   npm install
-   npm run dev
-   ```
+```bash
+pip install -r requirements.txt
+```
 
-## Rutas principales de la API
+3. Crear un archivo `.env` en la carpeta `backend` con las siguientes variables:
 
-| Método | Ruta | Descripción |
-| --- | --- | --- |
-| `POST` | `/auth/login` | Autenticación del usuario y generación del token de acceso. |
-| `GET` | `/cards/` | Listado de tarjetas ordenadas por su posición decimal. |
-| `PUT` | `/cards/{id}` | Actualiza los datos de una tarjeta específica. |
-| `DELETE` | `/cards/{id}` | Elimina una tarjeta del tablero. |
-| `GET` | `/cards/analytics/hours-summary` | Datos sumados de horas para la gráfica. |
-| `GET` | `/cards/analytics/audit-logs` | Historial con las últimas acciones registradas. |
+```env
+DATABASE_URL=postgresql://usuario:contraseña@host:puerto/basededatos
+SECRET_KEY=tu_clave_secreta_larga
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+GOOGLE_CLIENT_ID=tu_id_de_cliente_de_google
+```
+
+4. Arrancar el servidor del backend (desde la carpeta `backend`):
+
+```bash
+uvicorn app.main:app --reload
+```
+
+La API quedará disponible en `http://127.0.0.1:8000` y su documentación interactiva (Swagger) en `http://127.0.0.1:8000/docs`.
+
+5. Preparar y arrancar el frontend (desde la raíz del repositorio, en otra terminal):
+
+```bash
+cd frontend
+npm install
+```
+
+Crear un archivo `.env` en la carpeta `frontend`:
+
+```env
+VITE_API_URL=http://127.0.0.1:8000
+VITE_GOOGLE_CLIENT_ID=tu_id_de_cliente_de_google
+```
+
+Arrancar la interfaz:
+
+```bash
+npm run dev
+```
+
+La aplicación se abrirá en `http://localhost:5173`.
+
+## Autor
+
+Claudio Grondona Pérez
