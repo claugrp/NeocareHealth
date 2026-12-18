@@ -1,90 +1,84 @@
-Neocare Health - Documentacion del Proyecto
+# Neocare Health
 
-Neocare Health es un proyecto de aplicacion web desarrollado para la gestion de tareas y el control de registros en entornos clinicos. El objetivo principal ha sido crear un tablero visual donde el personal pueda organizar tarjetas, medir el tiempo dedicado a cada tarea y mantener un registro claro de los movimientos realizados.
-Arquitectura y Despliegue en la Nube
+Aplicación web para la gestión de tareas y el control de registros en entornos clínicos. El objetivo del proyecto es ofrecer un tablero visual donde el personal pueda organizar tarjetas, medir el tiempo dedicado a cada tarea y mantener un registro claro de los movimientos realizados.
 
-El proyecto esta construido separando la parte del servidor (backend) y la parte de la interfaz (frontend) para facilitar su mantenimiento.
+**Demo:** https://neocare-health.vercel.app
 
-    Servidor Backend: Desarrollado en Python con el framework FastAPI. Se encuentra desplegado y alojado en la plataforma Render.
+## Arquitectura y despliegue
 
-    Interfaz Frontend: Desarrollada en JavaScript con React y empaquetada mediante Vite. Se encuentra alojada y desplegada en Vercel.
+El proyecto separa el servidor (backend) de la interfaz (frontend) para facilitar su mantenimiento:
 
-    Base de Datos: Se utiliza una base de datos relacional PostgreSQL alojada en la nube mediante la plataforma Neon.
+- **Backend:** Python con FastAPI, desplegado en Render.
+- **Frontend:** JavaScript con React, empaquetado con Vite y desplegado en Vercel.
+- **Base de datos:** PostgreSQL relacional alojado en Neon.
 
-Funcionalidades del Sistema
+## Funcionalidades
 
-    Tablero de tareas interactivo: Permite organizar tarjetas en diferentes columnas. La posicion de las tarjetas se calcula mediante un sistema de numeros decimales en la base de datos para mantener el orden al arrastrar y soltar sin tener que modificar todas las demas tarjetas.
+- **Tablero de tareas interactivo:** tarjetas organizadas en columnas; su posición se calcula con un sistema de números decimales en la base de datos para mantener el orden al arrastrar y soltar sin modificar todas las demás tarjetas.
+- **Control de usuarios y accesos:** inicio de sesión protegido con JWT y soporte para inicio de sesión con Google, con roles diferenciados de administrador y médico.
+- **Registro de horas de trabajo:** módulo asociado a cada tarjeta para indicar las horas invertidas y la descripción de la tarea realizada.
+- **Pantalla de analíticas:** resumen visual mediante gráficos del total de horas acumuladas por tarea.
+- **Registro de auditoría:** guarda cada cambio realizado en el tablero tanto en una tabla de la base de datos como en archivos JSON locales organizados por año.
+- **Filtros de búsqueda:** filtrado de tarjetas por texto del título, etiquetas o nivel de prioridad.
 
-    Control de usuarios y accesos: Sistema de inicio de sesion con proteccion JWT y soporte para inicio de sesion con Google. Existen roles diferenciados entre administradores y medicos.
+## Estructura del repositorio
 
-    Registro de horas de trabajo: Modulo asociado a cada tarjeta para indicar las horas invertidas y la descripcion de la tarea realizada.
-
-    Pantalla de analiticas: Muestra un resumen visual mediante graficos del total de horas acumuladas por tarea.
-
-    Registro de auditoria: Sistema que guarda cada cambio realizado en el tablero tanto en una tabla de la base de datos como en archivos JSON locales organizados por año.
-
-    Filtros de busqueda: Permite filtrar tarjetas por texto de titulo, por etiquetas creadas o por nivel de prioridad.
-
-Estructura del Repositorio
-
+```text
 NeocareHealth/
 ├── app/
-│   ├── api/
-│   │   └── rutas y controladores de la API
-│   ├── core/
-│   │   └── configuracion de seguridad y encriptacion
-│   ├── crud/
-│   │   └── funciones de consulta y persistencia en la base de datos
-│   ├── db/
-│   │   └── conexion a la base de datos de Neon
-│   ├── models/
-│   │   └── tablas y modelos de SQLAlchemy
-│   └── schemas/
-│       └── validaciones con Pydantic
+│   ├── api/            # rutas y controladores de la API
+│   ├── core/           # configuración de seguridad y encriptación
+│   ├── crud/           # consultas y persistencia en la base de datos
+│   ├── db/             # conexión a la base de datos de Neon
+│   ├── models/         # tablas y modelos de SQLAlchemy
+│   └── schemas/        # validaciones con Pydantic
 ├── frontend/
 │   └── src/
-│       ├── components/
-│       │   └── componentes del tablero, auditoria y graficos
+│       ├── components/ # componentes del tablero, auditoría y gráficos
 │       └── App.jsx
-├── historical_logs/
-│   └── archivos JSON con el historial de auditoria
+├── historical_logs/    # archivos JSON con el historial de auditoría
 ├── requirements.txt
 └── vercel.json
-Pasos para la Instalacion y Ejecucion Local
+```
 
-    Clonar el repositorio:
-    git clone https://github.com/claugrp/NeocareHealth.git
-    cd NeocareHealth
+## Instalación y ejecución local
 
-    Preparar el entorno del backend:
-    python -m venv venv
-    .\venv\Scripts\activate
-    pip install -r requirements.txt
+1. Clonar el repositorio:
 
-    Iniciar el servidor local:
-    uvicorn app.main:app --reload
+   ```bash
+   git clone https://github.com/claugrp/NeocareHealth.git
+   cd NeocareHealth
+   ```
 
-    Preparar el entorno del frontend:
-    cd frontend
-    npm install
-    npm run dev
+2. Preparar el entorno del backend:
 
-Rutas Principales de la API (Endpoints)
+   ```bash
+   python -m venv venv
+   .\venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
 
-    POST /auth/login: Autenticacion del usuario y generacion del token de acceso.
+3. Iniciar el servidor local:
 
-    GET /cards/: Recupera el listado de tarjetas ordenadas por su posicion decimal.
+   ```bash
+   uvicorn app.main:app --reload
+   ```
 
-    PUT /cards/{id}: Actualiza los datos de una tarjeta especifica.
+4. Preparar y arrancar el frontend:
 
-    DELETE /cards/{id}: Elimina una tarjeta del tablero.
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
 
-    GET /cards/analytics/hours-summary: Devuelve los datos sumados de horas para la grafica.
+## Rutas principales de la API
 
-    GET /cards/analytics/audit-logs: Devuelve el historial con las ultimas acciones registradas.
-
-
-
-
-
-
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| `POST` | `/auth/login` | Autenticación del usuario y generación del token de acceso. |
+| `GET` | `/cards/` | Listado de tarjetas ordenadas por su posición decimal. |
+| `PUT` | `/cards/{id}` | Actualiza los datos de una tarjeta específica. |
+| `DELETE` | `/cards/{id}` | Elimina una tarjeta del tablero. |
+| `GET` | `/cards/analytics/hours-summary` | Datos sumados de horas para la gráfica. |
+| `GET` | `/cards/analytics/audit-logs` | Historial con las últimas acciones registradas. |
